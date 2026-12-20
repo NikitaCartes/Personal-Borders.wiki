@@ -1,5 +1,9 @@
 # Personal Borders
 
+<!-- site-link -->
+This wiki is also on the [wiki site](https://nikitacartes.github.io/NikitaCartesWiki/Personal-Borders/) with a Russian translation.
+<!-- /site-link -->
+
 Gives each player a personal world border for each dimension, set with LuckPerms permissions. Server-side only.
 
 The mod requires [LuckPerms](https://luckperms.net/). On Fabric, the mod also requires [Fabric API](https://modrinth.com/mod/fabric-api).
