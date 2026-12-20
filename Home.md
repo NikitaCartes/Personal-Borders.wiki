@@ -1,99 +1,99 @@
+---
+source: 702ecd32ea737d312d72707a9502e2fc30ef58c5
+---
+
 # Personal Borders
 
-<!-- site-link -->
-This wiki is also on the [wiki site](https://nikitacartes.github.io/NikitaCartesWiki/Personal-Borders/) with a Russian translation.
-<!-- /site-link -->
+Даёт каждому игроку личную границу мира для каждого измерения, задаваемую правами LuckPerms. Только для сервера.
 
-Gives each player a personal world border for each dimension, set with LuckPerms permissions. Server-side only.
+Моду требуется [LuckPerms](https://luckperms.net/). На Fabric моду также требуется [Fabric API](https://modrinth.com/mod/fabric-api).
 
-The mod requires [LuckPerms](https://luckperms.net/). On Fabric, the mod also requires [Fabric API](https://modrinth.com/mod/fabric-api).
+![Личная граница](https://raw.githubusercontent.com/NikitaCartes/Personal-Borders/stonecutter/screenshot.png)
 
-![Personal border](https://raw.githubusercontent.com/NikitaCartes/Personal-Borders/stonecutter/screenshot.png)
+## Права
 
-## Permissions
+Мод читает четыре узла прав:
 
-The mod reads four permission nodes:
+| Право                         | Измерение                         |
+|-------------------------------|-----------------------------------|
+| `personal-borders`            | Обычный мир, Нижний мир и Край    |
+| `personal-borders.overworld`  | Обычный мир                       |
+| `personal-borders.the_nether` | Нижний мир                        |
+| `personal-borders.the_end`    | Край                              |
 
-| Permission                    | Dimension                          |
-|-------------------------------|------------------------------------|
-| `personal-borders`            | Overworld, the Nether and the End  |
-| `personal-borders.overworld`  | Overworld                          |
-| `personal-borders.the_nether` | The Nether                         |
-| `personal-borders.the_end`    | The End                            |
+Правила для этих узлов:
 
-The rules for these nodes are:
+- Узел действует, только когда его значение — `true`
+- Узел измерения заменяет `personal-borders` в своём измерении
+- Если ни один узел не действует, в измерении используется ванильная граница мира
+- Измерения из других модов всегда используют свою ванильную границу мира.
 
-- A node applies only when its value is `true`
-- A dimension node replaces `personal-borders` in its dimension
-- Without a node that applies, a dimension uses its vanilla world border
-- Dimensions from other mods always use their vanilla world border.
+## Контексты
 
-## Contexts
+Контексты узла задают границу. Их названия следуют ванильной [команде `/worldborder`](https://minecraft.wiki/w/Commands/worldborder).
 
-The contexts of a node set the border. The names follow the vanilla [`/worldborder` command](https://minecraft.wiki/w/Commands/worldborder).
+| Контекст           | Значения                        | Описание                                                                     |
+|--------------------|---------------------------------|------------------------------------------------------------------------------|
+| `center.x`         | от -29999984 до 29999984        | Координата X центра границы.                                                 |
+| `center.z`         | от -29999984 до 29999984        | Координата Z центра границы.                                                 |
+| `distance`         | от 1 до 59999968                | Размер границы (диаметр) в блоках.                                           |
+| `warning.distance` | целое число от 0                | Расстояние от границы в блоках, на котором экран становится красным.         |
+| `warning.time`     | целое число от 0                | Время предупреждения в секундах.                                             |
+| `damage.amount`    | от 0                            | Урон в секунду за каждый блок за пределами безопасной зоны.                  |
+| `damage.buffer`    | от 0                            | Размер безопасной зоны за границей в блоках.                                 |
 
-| Context            | Values                         | Description                                                            |
-|--------------------|--------------------------------|------------------------------------------------------------------------|
-| `center.x`         | -29999984 to 29999984          | X coordinate of the border center.                                     |
-| `center.z`         | -29999984 to 29999984          | Z coordinate of the border center.                                     |
-| `distance`         | 1 to 59999968                  | Size of the border (diameter) in blocks.                               |
-| `warning.distance` | Whole number, 0 or more        | Distance from the border, in blocks, at which the screen turns red.    |
-| `warning.time`     | Whole number, 0 or more        | Warning time in seconds.                                               |
-| `damage.amount`    | 0 or more                      | Damage per second for each block outside the safe zone.                |
-| `damage.buffer`    | 0 or more                      | Size of the safe zone outside the border, in blocks.                   |
+Отсутствующий контекст берёт значение из резервной границы:
 
-A context that is missing gets its value from the fallback border:
+- Для `personal-borders` резервная граница — ванильная граница Обычного мира
+- Для узла измерения резервная граница — граница `personal-borders`, если этот узел действует. Иначе резервная граница — ванильная граница измерения.
 
-- For `personal-borders`, the fallback border is the vanilla Overworld border
-- For a dimension node, the fallback border is the `personal-borders` border when that node applies. Otherwise the fallback border is the vanilla border of the dimension.
+Контекст со значением, которое не является числом или выходит за диапазон, тоже берёт значение из резервной границы. При этом в лог сервера записывается предупреждение.
 
-A context with a value that is not a number or is out of range also gets the fallback value. The server log then shows a warning.
+Координаты центра — одни и те же числа во всех измерениях. Мод не делит и не умножает центр Нижнего мира на 8.
 
-The center coordinates are the same numbers in every dimension. The mod does not divide or multiply the Nether center by 8.
-
-Example:
+Пример:
 
 ```
 /lp group default permission set personal-borders true center.x=100 center.z=0 distance=38
 /lp group default permission set personal-borders.the_nether true distance=500
 ```
 
-![LuckPerms example](https://raw.githubusercontent.com/NikitaCartes/Personal-Borders/stonecutter/luckperms.png)
+![Пример LuckPerms](https://raw.githubusercontent.com/NikitaCartes/Personal-Borders/stonecutter/luckperms.png)
 
-## Template nodes
+## Шаблонные узлы
 
-At server start, the mod adds the four nodes to the LuckPerms group `default` when they are missing. The value of these nodes is `false`, and their contexts copy the vanilla Overworld border. To turn on a border, set a node to `true` and change its contexts.
+При запуске сервера мод добавляет четыре узла в группу LuckPerms `default`, если их нет. Значение этих узлов — `false`, а их контексты копируют ванильную границу Обычного мира. Чтобы включить границу, установите узлу значение `true` и измените его контексты.
 
-## Border effects
+## Действие границы
 
-A personal border acts like the vanilla world border for its player:
+Личная граница работает для игрока как ванильная граница мира:
 
-- The player cannot cross the border. Vehicles with the player inside, projectiles of the player and pets of the player also stop at the border
-- The player takes damage outside the border
-- The player cannot use blocks outside the border, and cannot interact with or attack entities outside the border
-- Bed placement and dismounting do not put the player outside the border
-- When the world spawn is outside the border, the player spawns on the top block at the border center
-- Nether portals link and generate inside the border
-- The End exit portal puts the player inside the Overworld border.
+- Игрок не может пересечь границу. Транспорт с игроком внутри, снаряды и питомцы игрока тоже останавливаются на границе
+- Игрок получает урон за границей
+- Игрок не может использовать блоки за границей, а также взаимодействовать с сущностями за границей и атаковать их
+- Установка кровати и спешивание не помещают игрока за границу
+- Если точка возрождения мира находится за границей, игрок возрождается на верхнем блоке в центре границы
+- Портал Нижнего мира связывает и создаёт порталы внутри границы
+- Выходной портал Края помещает игрока внутри границы Обычного мира.
 
-A change in LuckPerms applies at once. A change to a player updates that player. A change to a group updates all online players.
+Изменение в LuckPerms применяется сразу. Изменение для игрока обновляет этого игрока. Изменение для группы обновляет всех игроков онлайн.
 
-## Settings
+## Настройки
 
-None. All settings are in LuckPerms.
+Нет. Все настройки находятся в LuckPerms.
 
-## Supported versions
+## Поддерживаемые версии
 
 - Fabric: 1.21 - 1.21.1, 1.21.2 - 1.21.4, 1.21.5, 1.21.6 - 1.21.8, 1.21.9 - 1.21.11, 26.1, 26.2, 26.3, 26.4
 - NeoForge: 1.21 - 1.21.1, 1.21.2 - 1.21.4, 1.21.5, 1.21.6 - 1.21.8, 1.21.9 - 1.21.11, 26.1, 26.2, 26.3, 26.4
 
-## Links
+## Ссылки
 
 - [GitHub](https://github.com/NikitaCartes/Personal-Borders)
 - [Modrinth](https://modrinth.com/mod/personal-borders)
 - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/personal-borders)
 - [Discord](https://discord.gg/UY4nhvUzaK)
 
-## Changelog
+## Список изменений
 
-The changelog is on a separate page: [Changelog](Changelog).
+Список изменений находится на отдельной странице: [Список изменений](Changelog).
