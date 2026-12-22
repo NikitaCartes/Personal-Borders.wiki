@@ -71,7 +71,8 @@ A personal border acts like the vanilla world border for its player:
 - The player cannot cross the border. Vehicles with the player inside, projectiles of the player and pets of the player also stop at the border
 - The player takes damage outside the border
 - The player cannot use blocks outside the border, and cannot interact with or attack entities outside the border
-- Bed placement and dismounting do not put the player outside the border
+- The player cannot place a bed that crosses the border
+- Dismounting does not put the player outside the border
 - When the world spawn is outside the border, the player spawns on the top block at the border center
 - Nether portals link and generate inside the border
 - The End exit portal puts the player inside the Overworld border.
