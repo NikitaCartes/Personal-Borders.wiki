@@ -10,7 +10,7 @@
 
 ### Changed
 
-- A context with an invalid or out-of-range value falls back for that context only, with a warning in the server log.
+- Only a context with an invalid or out-of-range value falls back, with a warning in the server log.
 - The Nether border center is no longer multiplied by 8. The center is the same number in every dimension.
 - The Nether and the End use their own vanilla border when no node applies.
 
